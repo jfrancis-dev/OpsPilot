@@ -1,6 +1,6 @@
 # Architecture
 
-The local API, investigation harness, six diagnostic tools, provider adapters and SQLite store are implemented. The React dashboard and comparative evaluator enter in Session 3.
+One FastAPI worker serves the built React dashboard and JSON API from the same origin. The Compose image builds the browser assets with Node and runs the API as an unprivileged user with a named SQLite volume. The evaluator drives the API in process with an isolated store and injectable provider and diagnostic executor.
 
 ```mermaid
 flowchart LR

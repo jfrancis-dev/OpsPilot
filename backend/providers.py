@@ -99,6 +99,9 @@ class MockProvider:
     mode = "mock"
 
     async def decide(self, context: dict, timeout: float, max_output_tokens: int) -> Decision:
+        return self.assess(context, collect=True)
+
+    def assess(self, context: dict, *, collect: bool) -> Decision:
         services = context["services"]
         mentioned = re.search(r"\b(" + "|".join(map(re.escape, services)) + r")\b",
                               context["incident"], flags=re.IGNORECASE)
@@ -106,7 +109,7 @@ class MockProvider:
         calls = {(c["tool"], c["arguments"].get("service")) for c in context["calls"]}
         evidence = context["evidence"]
         logs = [r for r in evidence if r["kind"] == "log" and r["service"] == service]
-        if ("search_logs", service) not in calls:
+        if collect and ("search_logs", service) not in calls:
             return Decision("search_logs", {"service": service})
 
         cause = None
@@ -114,11 +117,13 @@ class MockProvider:
         affected = [service]
         recommendation = None
         alternative = []
+        limitations = []
+        symptoms = [{"text": r["message"], "evidence_ids": [r["id"]]} for r in logs[:3]]
         metrics = [r for r in evidence if r["kind"] == "metric"]
         for log in logs:
             message = log["message"].lower()
             if "acquire a database connection" in message or "oom killer" in message:
-                if ("get_service_metrics", service) not in calls:
+                if collect and ("get_service_metrics", service) not in calls:
                     return Decision("get_service_metrics", {"service": service})
                 latest = {}
                 for item in metrics:
@@ -140,8 +145,19 @@ class MockProvider:
                         alternative = [competing]
                         recommendation = next_step
                         break
+                if len(names) == 3 and all(n in latest for n in names):
+                    active, capacity, waiters = (latest[n] for n in names)
+                    if active["value"] < capacity["value"] and waiters["value"] == 0:
+                        if not any(log["id"] in symptom["evidence_ids"] for symptom in symptoms):
+                            symptoms.append({"text": log["message"], "evidence_ids": [log["id"]]})
+                        symptoms.append({
+                            "text": f"The pool sample shows {active['value']:g} of {capacity['value']:g} connections active and no waiters.",
+                            "evidence_ids": [active["id"], capacity["id"], waiters["id"]],
+                        })
+                        limitations.append("The acquisition timeout and pool sample give conflicting signals about saturation.")
+                        break
             elif "facet decoder" in message or "issuer mismatch" in message:
-                if ("get_recent_deployments", service) not in calls:
+                if collect and ("get_recent_deployments", service) not in calls:
                     return Decision("get_recent_deployments", {"service": service})
                 keyword = "issuer" if "issuer mismatch" in message else "facet"
                 release = next((r for r in evidence if r["kind"] == "deployment"
@@ -156,13 +172,13 @@ class MockProvider:
                     alternative = ["A change in client inputs could also explain the timing."]
                     break
             elif "inventory reservation" in message:
-                if ("get_service_dependencies", service) not in calls:
+                if collect and ("get_service_dependencies", service) not in calls:
                     return Decision("get_service_dependencies", {"service": service})
                 dep = next((r for r in evidence if r["kind"] == "dependency" and r["service"] == service
                             and r["status"] == "unavailable"), None)
                 if dep:
                     upstream = dep["upstream"]
-                    if ("get_service_metrics", upstream) not in calls:
+                    if collect and ("get_service_metrics", upstream) not in calls:
                         return Decision("get_service_metrics", {"service": upstream})
                     errors = [r for r in metrics if r["service"] == upstream
                               and r["name"] == "reservation.error_rate" and r["value"] > 0]
@@ -173,11 +189,16 @@ class MockProvider:
                         recommendation = "Investigate inventory availability before replaying queued reservations."
                         break
 
+        for call in context["calls"]:
+            if not call["ok"]:
+                limitations.append(f"{call['tool']} returned {call['error']['code']}.")
+        if not limitations:
+            limitations.append("Only a synthetic observation window is available." if cause
+                               else "Available diagnostics did not corroborate a cause.")
         return Decision("finish_report", {
             "affected_services": affected,
-            "observed_symptoms": [{"text": r["message"], "evidence_ids": [r["id"]]} for r in logs[:3]],
+            "observed_symptoms": symptoms,
             "probable_cause": cause, "alternative_hypotheses": alternative,
             "confidence": "medium" if cause else "low", "proposed_remediation": recommendation,
-            "proposal": proposal, "limitations": ["Only a synthetic observation window is available." if cause
-                                                  else "Available diagnostics did not corroborate a cause."],
+            "proposal": proposal, "limitations": limitations,
         })

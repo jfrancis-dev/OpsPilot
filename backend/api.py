@@ -3,11 +3,13 @@
 import hmac
 import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import Field, StringConstraints
 
 from .diagnostics import execute
@@ -97,4 +99,7 @@ def create_app(*, db_path=None, provider=None, operator_token=None, executor=exe
         except Conflict as error:
             raise HTTPException(409, str(error))
 
+    dashboard = Path(__file__).resolve().parents[1] / "frontend" / "dist"
+    if (dashboard / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=dashboard, html=True), name="dashboard")
     return app

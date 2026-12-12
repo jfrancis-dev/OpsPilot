@@ -1,0 +1,17 @@
+services:
+  opspilot:
+    build: .
+    ports:
+      - "127.0.0.1:${OPSPILOT_PORT:-8000}:8000"
+    environment:
+      OPSPILOT_PROVIDER: mock
+      OPSPILOT_OPERATOR_TOKEN: ${OPSPILOT_OPERATOR_TOKEN:-}
+    volumes:
+      - investigations:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/scenarios', timeout=3).read()"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+volumes:
+  investigations:

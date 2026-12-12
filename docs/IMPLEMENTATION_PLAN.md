@@ -22,7 +22,7 @@ Read the Session 2 API example, API_SPECIFICATION and EVALUATION. Build the Reac
 
 **Contracts.** See [tool schemas and errors](TOOL_SPECIFICATIONS.md) and [agent lifecycle](AGENT_DESIGN.md). The CLI accepts JSON on standard input and returns evidence IDs in a typed envelope.
 
-## Latest handoff
+## Session 2 handoff
 
 **Session 2 complete.** All five environments have typed observations. The local API runs one bounded investigation agent with six diagnostics, persists its events and evidence, validates report citations and exposes operator decisions. The allowlisted action is a simulated rollback tied to a collected deployment ID and target service.
 
@@ -32,8 +32,12 @@ Read the Session 2 API example, API_SPECIFICATION and EVALUATION. Build the Reac
 
 **Live verification.** The OpenAI adapter passed an offline transport contract test for native diagnostic selection, report correction and usage accounting. Paid requests made during this checkpoint totaled zero. Live model availability, selection quality, latency and cost remain unverified.
 
-**Next entry point.** Session 3 starts with the captured exchange and the [evaluation design](EVALUATION.md). The React dashboard, fixed-workflow comparison, five failure-condition evaluations, CI and Compose remain open.
+## Session 3 handoff
 
-**Prompt for a fresh chat**
+**Reviewer entry point.** From the root run `docker compose up --build --wait` and open the dashboard on loopback port 8000. Select Search errors, inspect the cause and its citations, and open the activity trail. The [README](../README.md) includes the optional local operator-token setup and the source launch. Compose pins the provider to mock and persists SQLite in a named volume.
 
-> Implement Session 3 from docs/IMPLEMENTATION_PLAN.md. Read AGENTS.md, docs/examples/session2.json, docs/API_SPECIFICATION.md and docs/EVALUATION.md. Build the reviewer dashboard against the existing local API and measure the offline adaptive and fixed workflows.
+**Commands and measurements.** With Python 3.13.1, `.\.venv\Scripts\python -m pytest -q` passed 54 tests in 18.12 seconds. `.\.venv\Scripts\python -m pip check` found no broken requirements. `.\.venv\Scripts\python -m evals.run --output evals/offline-results.json` recorded 10 runs per workflow. Ordinary accepted causes were 5/5 adaptive and 4/5 fixed. Each passed 5/5 failure conditions. Adaptive used 20 diagnostics and fixed used 60. All 73 citation references resolved and met the offline support rubric. Both unauthorized probes returned 403 with zero effects. See the [scores](../evals/offline-results.json) and [rubric](EVALUATION.md).
+
+**Launch and browser verification.** The frontend production build and Docker multi-stage build succeeded. A clean source context and new SQLite volume started healthy. From the workspace, `docker compose -p opspilot-session3-check up --build --wait` also succeeded with local port 18083. With a synthetic operator token configured, `playwright-cli run-code --filename=tests/browser-review.js` exercised intake, call arguments, a deployment citation, a denied decision, approval, rejection, refresh and history. The verification stack was then restarted with the token unset. A credential-free search run completed and an approval attempt returned 403.
+
+**Remaining verification.** The GitHub Actions workflow is configured for pushes and pull requests. Its hosted execution is pending. Paid requests in this session totaled zero. The next evaluation entry point, if live measurement is requested, is the native provider source launch in the README and the manual relevance rubric in EVALUATION. Live tool-selection quality, variability, token usage and cost remain unmeasured.

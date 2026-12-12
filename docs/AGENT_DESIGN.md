@@ -20,4 +20,6 @@ Each request includes up to 24 collected records, all collected IDs, and previou
 
 ## Output
 
+The offline adapter records failed diagnostics by tool and error code in its limitations. For a connection acquisition timeout with a below-capacity pool sample and zero waiters, it cites the log and the counter-sample and describes the conflict. The comparison harness can call the same assessment logic after collecting a fixed set of observations.
+
 A report contains investigation ID, incident summary, affected services, observed symptoms with evidence IDs, probable cause and its citations, alternative hypotheses, confidence, proposed remediation, approval requirement, limitations and execution statistics. An inconclusive result permits an empty cause. The application supplies identifiers, measured statistics and permission metadata. Confidence is qualitative. Validate that every citation belongs to the current investigation before saving the report. Only an allowlisted structured proposal can create a pending approval.

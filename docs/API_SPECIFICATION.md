@@ -17,6 +17,8 @@ Invalid request bodies return 422, missing resources 404, missing operator autho
 
 ## Request and response fields
 
+The source and Compose launches serve the built React client at `/` when `frontend/dist/index.html` is present. Open `/?run=<id>` to revisit an investigation. The client reads detail before each incremental event batch and stops polling after the terminal batch. A decision refreshes the report, proposal and activity. The operator token is held in component memory and supplied only to the decision request.
+
 - Submit `{"scenario_id":"search-errors"}` to start a run. Optional `incident` replaces the catalog description and accepts 1–2,000 characters after trimming. The 202 response contains `id` and `status: "queued"`.
 - The history endpoint returns the latest 100 runs. Detail includes the original `incident`, `scenario_id`, `provider`, lifecycle timestamps, `termination_reason`, final `metrics`, `report`, `evidence` and `approval`. A report and approval can each be null. A completed report has outcome `probable_cause` or `inconclusive`. Resolve each finding's `evidence_ids` against the detail response's evidence array.
 - Events carry `id`, `timestamp`, `type` and `payload`. Start with `after=0`, then pass the last received ID. Pair `tool_call` and `tool_result` by `payload.call_id`. Successful results carry evidence IDs and failures carry an error code and message. A run can emit `provider_retry` and `report_invalid` events. Fetch detail and remaining events when status becomes completed, failed or interrupted.
