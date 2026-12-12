@@ -1,0 +1,62 @@
+[
+  {
+    "kind": "metric",
+    "id": "chk-m001",
+    "service": "checkout",
+    "timestamp": "2026-05-18T14:00:00Z",
+    "name": "db.pool.active",
+    "value": 22,
+    "unit": "connections"
+  },
+  {
+    "kind": "metric",
+    "id": "chk-m002",
+    "service": "checkout",
+    "timestamp": "2026-05-18T14:05:00Z",
+    "name": "db.pool.active",
+    "value": 40,
+    "unit": "connections"
+  },
+  {
+    "kind": "metric",
+    "id": "chk-m003",
+    "service": "checkout",
+    "timestamp": "2026-05-18T14:05:00Z",
+    "name": "db.pool.capacity",
+    "value": 40,
+    "unit": "connections"
+  },
+  {
+    "kind": "metric",
+    "id": "chk-m004",
+    "service": "checkout",
+    "timestamp": "2026-05-18T14:05:00Z",
+    "name": "db.pool.waiters",
+    "value": 18,
+    "unit": "requests"
+  },
+  {
+    "kind": "log",
+    "id": "chk-l001",
+    "service": "checkout",
+    "timestamp": "2026-05-18T14:04:50Z",
+    "level": "INFO",
+    "message": "Checkout traffic crossed 110 requests per second."
+  },
+  {
+    "kind": "log",
+    "id": "chk-l002",
+    "service": "checkout",
+    "timestamp": "2026-05-18T14:05:01Z",
+    "level": "WARN",
+    "message": "Timed out waiting 5000 ms to acquire a database connection."
+  },
+  {
+    "kind": "log",
+    "id": "chk-l003",
+    "service": "checkout",
+    "timestamp": "2026-05-18T14:05:02Z",
+    "level": "ERROR",
+    "message": "Checkout returned HTTP 503 after a database connection timeout."
+  }
+]

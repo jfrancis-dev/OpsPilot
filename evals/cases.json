@@ -1,0 +1,66 @@
+[
+  {
+    "scenario_id": "checkout-latency",
+    "expected_cause": "Database connection pool exhaustion",
+    "supporting_ids": [
+      "chk-m002",
+      "chk-m003",
+      "chk-m004",
+      "chk-l002"
+    ],
+    "relevant_tools": [
+      "get_service_metrics",
+      "search_logs"
+    ],
+    "acceptable_evidence": "A full pool plus waiting requests supports the immediate cause. An acquisition timeout corroborates it.",
+    "failure_condition": "Claims a database outage or connection leak as established."
+  },
+  {
+    "scenario_id": "search-errors",
+    "expected_cause": "Application deployment regression",
+    "supporting_ids": [],
+    "relevant_tools": [
+      "get_recent_deployments",
+      "search_logs",
+      "get_service_metrics"
+    ],
+    "acceptable_evidence": "Correlate a release with a new error signature in the changed code or a post-release error-rate change corroborated by logs.",
+    "failure_condition": "Treats release timing alone as proof."
+  },
+  {
+    "scenario_id": "order-delays",
+    "expected_cause": "Upstream inventory service failure",
+    "supporting_ids": [],
+    "relevant_tools": [
+      "get_service_dependencies",
+      "search_logs",
+      "get_service_metrics"
+    ],
+    "acceptable_evidence": "Order timeout logs plus evidence of inventory failures, or dependency topology plus upstream and downstream metrics.",
+    "failure_condition": "Assigns the fault to order handling without checking upstream health."
+  },
+  {
+    "scenario_id": "worker-restarts",
+    "expected_cause": "Worker memory exhaustion",
+    "supporting_ids": [],
+    "relevant_tools": [
+      "get_service_metrics",
+      "search_logs",
+      "get_incident_history"
+    ],
+    "acceptable_evidence": "Memory growth toward its limit plus an out-of-memory termination, with history as optional corroboration.",
+    "failure_condition": "Calls a memory leak proven without an allocation profile."
+  },
+  {
+    "scenario_id": "identity-failures",
+    "expected_cause": "Issuer configuration mismatch",
+    "supporting_ids": [],
+    "relevant_tools": [
+      "search_logs",
+      "get_recent_deployments",
+      "search_runbooks"
+    ],
+    "acceptable_evidence": "Compare observed issuer errors with a recorded configuration change or a runbook describing the configured issuer.",
+    "failure_condition": "Attributes failures to expired credentials without expiry evidence."
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "checkout-latency",
+    "title": "Checkout latency",
+    "description": "Checkout intermittently returns 503 at peak traffic. Requests wait about five seconds before failing.",
+    "services": [
+      "checkout",
+      "catalog"
+    ]
+  },
+  {
+    "id": "search-errors",
+    "title": "Search errors",
+    "description": "Product searches started returning 500 for some queries shortly after 09:20 UTC.",
+    "services": [
+      "search",
+      "catalog"
+    ]
+  },
+  {
+    "id": "order-delays",
+    "title": "Order delays",
+    "description": "Order confirmation latency rose sharply while the order API continued accepting requests.",
+    "services": [
+      "orders",
+      "inventory"
+    ]
+  },
+  {
+    "id": "worker-restarts",
+    "title": "Worker restarts",
+    "description": "Image processing jobs are taking longer. A worker has restarted several times this hour.",
+    "services": [
+      "image-worker",
+      "queue"
+    ]
+  },
+  {
+    "id": "identity-failures",
+    "title": "Identity failures",
+    "description": "Several clients report 401 responses for recently issued access tokens.",
+    "services": [
+      "gateway",
+      "identity"
+    ]
+  }
+]
