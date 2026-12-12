@@ -1,0 +1,44 @@
+[
+  {
+    "kind": "log",
+    "id": "idt-l001",
+    "service": "gateway",
+    "timestamp": "2026-05-18T10:05:00Z",
+    "level": "WARN",
+    "message": "Issuer mismatch: received issuer-blue, validator expects issuer-green."
+  },
+  {
+    "kind": "deployment",
+    "id": "idt-rel001",
+    "service": "gateway",
+    "timestamp": "2026-05-18T10:01:00Z",
+    "release": "gateway-config-17",
+    "change": "Changed token validator issuer from issuer-blue to issuer-green."
+  },
+  {
+    "kind": "metric",
+    "id": "idt-m001",
+    "service": "gateway",
+    "timestamp": "2026-05-18T10:05:00Z",
+    "name": "token.validation_failures",
+    "value": 37,
+    "unit": "requests/min"
+  },
+  {
+    "kind": "dependency",
+    "id": "idt-dep001",
+    "service": "gateway",
+    "timestamp": "2026-05-18T10:05:00Z",
+    "description": "Token issuance",
+    "upstream": "identity",
+    "status": "healthy"
+  },
+  {
+    "kind": "runbook",
+    "id": "idt-rb001",
+    "service": "gateway",
+    "timestamp": "2026-05-18T10:05:00Z",
+    "symptoms": "Issuer mismatch for newly issued tokens",
+    "procedure": "Compare the validator issuer with the active issuer before reverting configuration."
+  }
+]

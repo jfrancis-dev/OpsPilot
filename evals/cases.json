@@ -18,7 +18,7 @@
   {
     "scenario_id": "search-errors",
     "expected_cause": "Application deployment regression",
-    "supporting_ids": [],
+    "supporting_ids": ["src-rel001", "src-l001"],
     "relevant_tools": [
       "get_recent_deployments",
       "search_logs",
@@ -30,7 +30,7 @@
   {
     "scenario_id": "order-delays",
     "expected_cause": "Upstream inventory service failure",
-    "supporting_ids": [],
+    "supporting_ids": ["ord-l001", "ord-dep001", "ord-m001"],
     "relevant_tools": [
       "get_service_dependencies",
       "search_logs",
@@ -42,7 +42,7 @@
   {
     "scenario_id": "worker-restarts",
     "expected_cause": "Worker memory exhaustion",
-    "supporting_ids": [],
+    "supporting_ids": ["wrk-l001", "wrk-m001", "wrk-m002", "wrk-m003"],
     "relevant_tools": [
       "get_service_metrics",
       "search_logs",
@@ -54,7 +54,7 @@
   {
     "scenario_id": "identity-failures",
     "expected_cause": "Issuer configuration mismatch",
-    "supporting_ids": [],
+    "supporting_ids": ["idt-l001", "idt-rel001"],
     "relevant_tools": [
       "search_logs",
       "get_recent_deployments",

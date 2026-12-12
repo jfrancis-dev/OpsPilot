@@ -4,7 +4,7 @@
 
 `fixtures/scenarios.json` lists public IDs, service names and intake text. Each populated environment has one JSON telemetry file. Records have stable globally scoped evidence IDs, UTC timestamps and typed payloads. A scenario limits its records to declared services. A case's hidden expectations live in `evals/` and are read only by evaluators. New observations must receive new IDs.
 
-## Planned SQLite records
+## SQLite records
 
 | Record | Ownership and relationships |
 | --- | --- |
@@ -16,3 +16,7 @@
 | Simulated effect and audit | A unique effect per approved proposal and an audit entry for each decision. Persist outcome and effect in one transaction |
 
 Investigation states are queued, running, completed, failed or interrupted. An inconclusive assessment can complete normally. Approval state is independent so a report remains readable while the operator considers the recommendation. SQLite retains progress across browser refreshes. Disposable offline tests use isolated stores.
+
+The investigation row holds the validated report and final metrics as JSON. Tool results and newly collected evidence commit together. Event IDs are increasing integers shared across the database, so an individual investigation's sequence may have gaps. Status, report and pending approval commit together at completion. On single-worker startup, queued and running investigations become interrupted with reason `server_restart`.
+
+An approval binds a target service and deployment evidence ID. The simulated effect is a ledger entry recording the approved rollback and exact release. Observable fixture files remain the historical input for each new investigation.

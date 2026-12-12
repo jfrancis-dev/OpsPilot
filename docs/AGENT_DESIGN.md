@@ -12,6 +12,12 @@ Initial defaults for Session 2 are eight provider turns per investigation, one r
 
 Tool failures return structured results that let the model change course. Unknown evidence references invalidate a report. Allow one correction within the existing turn budget. If evidence or budget is exhausted, emit an inconclusive report with the termination reason and available observations. Provider infrastructure failures with no usable result are recorded as failed.
 
+## Provider behavior
+
+The default adapter reads logs for the first declared service mentioned in the incident, falling back to the environment's primary service. Error signatures guide subsequent metric, dependency or deployment queries. This deterministic behavior supports offline protocol regression tests. The live adapter sends independent Responses API requests with read-only function schemas and one structured report function. It allows one function call per request and validates arguments locally. [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling)
+
+Each request includes up to 24 collected records, all collected IDs, and previous call summaries within the eight-turn limit. Each request caps generated output at 1,600 tokens. The run records total provider-reported usage when available for every request, otherwise JSON null. A third identical normalized diagnostic ends the run before execution. A second invalid assessment ends the correction attempt. If a provider failure follows collected evidence, the harness saves an inconclusive report. An infrastructure failure before any evidence produces a failed run.
+
 ## Output
 
 A report contains investigation ID, incident summary, affected services, observed symptoms with evidence IDs, probable cause and its citations, alternative hypotheses, confidence, proposed remediation, approval requirement, limitations and execution statistics. An inconclusive result permits an empty cause. The application supplies identifiers, measured statistics and permission metadata. Confidence is qualitative. Validate that every citation belongs to the current investigation before saving the report. Only an allowlisted structured proposal can create a pending approval.

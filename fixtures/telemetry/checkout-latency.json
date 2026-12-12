@@ -58,5 +58,30 @@
     "timestamp": "2026-05-18T14:05:02Z",
     "level": "ERROR",
     "message": "Checkout returned HTTP 503 after a database connection timeout."
+  },
+  {
+    "kind": "dependency",
+    "id": "chk-dep001",
+    "service": "checkout",
+    "timestamp": "2026-05-18T14:06:00Z",
+    "description": "Limited product lookup",
+    "upstream": "catalog",
+    "status": "healthy"
+  },
+  {
+    "kind": "runbook",
+    "id": "chk-rb001",
+    "service": "checkout",
+    "timestamp": "2026-05-18T14:06:00Z",
+    "symptoms": "Pool waiters and acquisition timeout",
+    "procedure": "Inspect connection hold time and long transactions before resizing the pool."
+  },
+  {
+    "kind": "history",
+    "id": "chk-hist001",
+    "service": "checkout",
+    "timestamp": "2026-05-18T14:06:00Z",
+    "symptoms": "Sustained pool waits at peak traffic",
+    "resolution": "Shortened a long transaction after tracing connection hold time."
   }
 ]

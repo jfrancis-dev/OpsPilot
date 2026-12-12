@@ -1,0 +1,54 @@
+[
+  {
+    "kind": "metric",
+    "id": "wrk-m001",
+    "service": "image-worker",
+    "timestamp": "2026-05-18T16:05:00Z",
+    "name": "memory.used",
+    "value": 620,
+    "unit": "MiB"
+  },
+  {
+    "kind": "metric",
+    "id": "wrk-m002",
+    "service": "image-worker",
+    "timestamp": "2026-05-18T16:09:00Z",
+    "name": "memory.used",
+    "value": 1024,
+    "unit": "MiB"
+  },
+  {
+    "kind": "metric",
+    "id": "wrk-m003",
+    "service": "image-worker",
+    "timestamp": "2026-05-18T16:09:00Z",
+    "name": "memory.limit",
+    "value": 1024,
+    "unit": "MiB"
+  },
+  {
+    "kind": "log",
+    "id": "wrk-l001",
+    "service": "image-worker",
+    "timestamp": "2026-05-18T16:10:00Z",
+    "level": "ERROR",
+    "message": "Container terminated by OOM killer while decoding an image."
+  },
+  {
+    "kind": "dependency",
+    "id": "wrk-dep001",
+    "service": "image-worker",
+    "timestamp": "2026-05-18T16:10:00Z",
+    "description": "Image job source",
+    "upstream": "queue",
+    "status": "healthy"
+  },
+  {
+    "kind": "history",
+    "id": "wrk-hist001",
+    "service": "image-worker",
+    "timestamp": "2026-05-18T16:10:00Z",
+    "symptoms": "Memory limit reached on a large decode batch",
+    "resolution": "Reduced the decode batch size and replayed pending jobs."
+  }
+]

@@ -18,15 +18,16 @@ class Contract(BaseModel):
 
 
 class Scenario(Contract):
-    id: str = Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-    title: str
-    description: str
-    services: list[str] = Field(min_length=1)
+    id: str = Field(max_length=80, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    title: str = Field(min_length=1, max_length=160)
+    description: str = Field(min_length=1, max_length=2000)
+    services: list[Annotated[str, Field(min_length=1, max_length=80)]] = Field(min_length=1, max_length=10)
 
 
 class Observation(Contract):
-    id: str = Field(min_length=1)
-    service: str
+    model_config = ConfigDict(str_max_length=600)
+    id: str = Field(min_length=1, max_length=80)
+    service: str = Field(min_length=1, max_length=80)
     timestamp: AwareDatetime
 
     @field_validator("timestamp")
@@ -50,7 +51,32 @@ class Log(Observation):
     message: str
 
 
-Evidence = Annotated[Metric | Log, Field(discriminator="kind")]
+class Deployment(Observation):
+    kind: Literal["deployment"]
+    release: str
+    change: str
+
+
+class Runbook(Observation):
+    kind: Literal["runbook"]
+    symptoms: str
+    procedure: str
+
+
+class Dependency(Observation):
+    kind: Literal["dependency"]
+    description: str
+    upstream: str
+    status: Literal["healthy", "degraded", "unavailable", "unknown"]
+
+
+class History(Observation):
+    kind: Literal["history"]
+    symptoms: str
+    resolution: str
+
+
+Evidence = Annotated[Metric | Log | Deployment | Runbook | Dependency | History, Field(discriminator="kind")]
 
 
 class Environment(Contract):
@@ -63,6 +89,8 @@ class Environment(Contract):
         for record in self.observations:
             if record.id in ids or record.service not in self.scenario.services:
                 raise ValueError("Duplicate evidence ID or undeclared service")
+            if isinstance(record, Dependency) and record.upstream not in self.scenario.services:
+                raise ValueError("Undeclared upstream")
             ids.add(record.id)
         return self
 
@@ -73,11 +101,18 @@ class EnvironmentError(ValueError):
         self.code = code
 
 
-def load_environment(scenario_id: str) -> Environment:
+def load_catalog() -> list[Scenario]:
     try:
-        catalog = TypeAdapter(list[Scenario]).validate_json(
+        return TypeAdapter(list[Scenario]).validate_json(
             (FIXTURES / "scenarios.json").read_bytes()
         )
+    except (OSError, ValidationError) as error:
+        raise EnvironmentError("invalid_environment", "Observable catalog could not be loaded.") from error
+
+
+def load_environment(scenario_id: str) -> Environment:
+    try:
+        catalog = load_catalog()
         scenario = next((item for item in catalog if item.id == scenario_id), None)
         if scenario is None:
             raise EnvironmentError("environment_unavailable", "Unknown scenario ID.")

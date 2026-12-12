@@ -1,6 +1,6 @@
 # Architecture
 
-Session 1 implements the fixture reader and two diagnostic tools. This document specifies their place in the complete MVP.
+The local API, investigation harness, six diagnostic tools, provider adapters and SQLite store are implemented. The React dashboard and comparative evaluator enter in Session 3.
 
 ```mermaid
 flowchart LR

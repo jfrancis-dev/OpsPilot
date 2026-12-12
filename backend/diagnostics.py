@@ -9,7 +9,10 @@ from typing import Annotated, Generic, Literal, TypeVar
 
 from pydantic import Field, StringConstraints, ValidationError
 
-from .environment import Contract, Environment, EnvironmentError, Evidence, Log, Metric, load_environment
+from .environment import (
+    Contract, Dependency, Deployment, Environment, EnvironmentError, Evidence, History,
+    Log, Metric, Runbook, load_environment,
+)
 
 
 class ServiceQuery(Contract):
@@ -22,7 +25,7 @@ class LogQuery(ServiceQuery):
 
 
 class ErrorDetail(Contract):
-    code: Literal["unknown_tool", "invalid_arguments", "unknown_service", "environment_unavailable", "invalid_environment"]
+    code: Literal["unknown_tool", "invalid_arguments", "unknown_service", "environment_unavailable", "invalid_environment", "tool_unavailable"]
     message: str
 
 
@@ -58,6 +61,20 @@ def search_logs(env: Environment, args: LogQuery) -> list[Log]:
 Args = TypeVar("Args", bound=ServiceQuery)
 
 
+def by_service(kind):
+    def select(env: Environment, args: ServiceQuery):
+        return [item for item in env.observations if isinstance(item, kind) and item.service == args.service]
+    return select
+
+
+def search_runbooks(env: Environment, args: LogQuery) -> list[Runbook]:
+    keywords = args.query.casefold().split()
+    return [
+        item for item in env.observations if isinstance(item, Runbook) and item.service == args.service
+        and all(word in f"{item.symptoms} {item.procedure}".casefold() for word in keywords)
+    ]
+
+
 @dataclass(frozen=True)
 class Tool(Generic[Args]):
     description: str
@@ -78,6 +95,10 @@ class Tool(Generic[Args]):
 TOOLS = {
     "get_service_metrics": Tool("Read timestamped measurements for a service.", ServiceQuery, get_service_metrics),
     "search_logs": Tool("Find recent service logs containing a literal phrase.", LogQuery, search_logs),
+    "get_recent_deployments": Tool("Read recent releases and their changes.", ServiceQuery, by_service(Deployment)),
+    "search_runbooks": Tool("Find procedures matching all query keywords.", LogQuery, search_runbooks),
+    "get_service_dependencies": Tool("Read declared upstreams and their observed health.", ServiceQuery, by_service(Dependency)),
+    "get_incident_history": Tool("Read past symptoms and recorded resolutions.", ServiceQuery, by_service(History)),
 }
 
 

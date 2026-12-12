@@ -1,0 +1,44 @@
+[
+  {
+    "kind": "deployment",
+    "id": "src-rel001",
+    "service": "search",
+    "timestamp": "2026-05-18T09:19:00Z",
+    "release": "search-4.8",
+    "change": "Changed facet decoding to require an array of values."
+  },
+  {
+    "kind": "log",
+    "id": "src-l001",
+    "service": "search",
+    "timestamp": "2026-05-18T09:22:00Z",
+    "level": "ERROR",
+    "message": "Facet decoder rejected a previously supported scalar value. Returned HTTP 500."
+  },
+  {
+    "kind": "metric",
+    "id": "src-m001",
+    "service": "search",
+    "timestamp": "2026-05-18T09:22:00Z",
+    "name": "http.error_rate",
+    "value": 8,
+    "unit": "percent"
+  },
+  {
+    "kind": "dependency",
+    "id": "src-dep001",
+    "service": "search",
+    "timestamp": "2026-05-18T09:22:00Z",
+    "description": "Product document lookup",
+    "upstream": "catalog",
+    "status": "healthy"
+  },
+  {
+    "kind": "runbook",
+    "id": "src-rb001",
+    "service": "search",
+    "timestamp": "2026-05-18T09:22:00Z",
+    "symptoms": "Facet decoder errors following a release",
+    "procedure": "Compare failing query shapes against the previous release."
+  }
+]

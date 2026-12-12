@@ -109,3 +109,25 @@ def test_cli_stdin(payload, status):
     )
     assert result.returncode == status
     assert json.loads(result.stdout)["ok"] == (status == 0)
+
+
+@pytest.mark.parametrize(("scenario", "tool", "arguments", "ids"), [
+    ("search-errors", "get_recent_deployments", {"service": "search"}, ["src-rel001"]),
+    ("identity-failures", "search_runbooks", {"service": "gateway", "query": "VALIDATOR issuer"}, ["idt-rb001"]),
+    ("identity-failures", "search_runbooks", {"service": "gateway", "query": "issuer disk"}, []),
+    ("order-delays", "get_service_dependencies", {"service": "orders"}, ["ord-dep001"]),
+    ("worker-restarts", "get_incident_history", {"service": "image-worker", "limit": 1}, ["wrk-hist001"]),
+])
+def test_extended_diagnostics(scenario, tool, arguments, ids):
+    result = execute(load_environment(scenario), tool, arguments)
+    assert result.ok and [item.id for item in result.evidence] == ids
+
+
+def test_all_observable_ids_are_unique_and_evaluator_references_exist():
+    seen = set()
+    for case in json.loads((environment.FIXTURES.parent / "evals/cases.json").read_bytes()):
+        records = load_environment(case["scenario_id"]).observations
+        ids = {item.id for item in records}
+        assert case["supporting_ids"] and set(case["supporting_ids"]) <= ids
+        assert not seen & ids
+        seen.update(ids)
