@@ -1,2 +1,2 @@
-# OpsPilot-
+# OpsPilot
 Agentic Incident Investigation System
